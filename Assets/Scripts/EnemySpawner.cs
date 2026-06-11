@@ -1,0 +1,58 @@
+using UnityEngine;
+
+public class EnemySpawner : MonoBehaviour
+{
+    [Header("Red Enemy")]
+    public GameObject enemyPrefab;
+    public float spawnInterval = 2f;
+    public int baseCount = 3;
+
+    [Header("Green Elite Enemy")]
+    public GameObject elitePrefab;
+    public float eliteSpawnInterval = 12f;
+    public int eliteBaseCount = 1;
+
+    public float spawnRadius = 12f;
+
+    private Transform player;
+    private float redTimer;
+    private float greenTimer;
+
+    void Start()
+    {
+        player = GameObject.FindWithTag("Player")?.transform;
+        redTimer = 1f;
+        greenTimer = eliteSpawnInterval;
+    }
+
+    void Update()
+    {
+        Vector2 origin = player != null ? (Vector2)player.position : Vector2.zero;
+
+        redTimer -= Time.deltaTime;
+        if (redTimer <= 0f)
+        {
+            redTimer = spawnInterval;
+            int count = baseCount + Mathf.FloorToInt(Time.timeSinceLevelLoad / 15f);
+            for (int i = 0; i < count; i++) SpawnAt(enemyPrefab, origin);
+        }
+
+        if (elitePrefab != null)
+        {
+            greenTimer -= Time.deltaTime;
+            if (greenTimer <= 0f)
+            {
+                greenTimer = eliteSpawnInterval;
+                int count = eliteBaseCount + Mathf.FloorToInt(Time.timeSinceLevelLoad / 60f);
+                for (int i = 0; i < count; i++) SpawnAt(elitePrefab, origin);
+            }
+        }
+    }
+
+    void SpawnAt(GameObject prefab, Vector2 origin)
+    {
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        Vector2 pos = origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * spawnRadius;
+        Instantiate(prefab, pos, Quaternion.identity);
+    }
+}
