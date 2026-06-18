@@ -49,10 +49,18 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    void SpawnAt(GameObject prefab, Vector2 origin)
+void SpawnAt(GameObject prefab, Vector2 origin)
     {
+        // spawn inside map boundary (radius 80), on a ring just outside player view
+        float mapRadius = 80f;
         float angle = Random.Range(0f, Mathf.PI * 2f);
-        Vector2 pos = origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * spawnRadius;
+        Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
+        // try to spawn at spawnRadius from player, but clamp inside map
+        Vector2 pos = origin + dir * spawnRadius;
+        if (pos.magnitude > mapRadius - 1f)
+            pos = dir * (mapRadius - 1f); // push to just inside border
+
         Instantiate(prefab, pos, Quaternion.identity);
     }
 }

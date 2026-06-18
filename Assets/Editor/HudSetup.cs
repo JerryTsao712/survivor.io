@@ -112,7 +112,7 @@ public class HudSetup : Editor
 
         // ---- Attach HudUI ----
         HudUI hud = root.AddComponent<HudUI>();
-        hud.Setup(lvlText, timerText, barFillImg, barBgImg);
+        hud.Setup(lvlText, timerText, barFillImg, barBgImg, expLabel);
 
         EditorUtility.SetDirty(canvas.gameObject);
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(

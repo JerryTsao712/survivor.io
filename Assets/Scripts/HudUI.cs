@@ -1,24 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Top-center HUD: level label, EXP bar (yellow, RGB flash on level-up), survival timer.
-/// </summary>
 public class HudUI : MonoBehaviour
 {
     [SerializeField] private Text levelText;
     [SerializeField] private Text timerText;
     [SerializeField] private Image expBarFill;
     [SerializeField] private Image expBarBg;
+    [SerializeField] private Text expLabel;   // shows "80/100"
 
     private PlayerLevel playerLevel;
     private GameManager gameManager;
 
-    // RGB flash state
     private bool isFlashing;
-    private float flashTimer;
-    private const float FlashDuration = 2.5f;
-    private static readonly Color DefaultBarColor = new Color(1f, 0.85f, 0f); // yellow
+    private static readonly Color DefaultBarColor = new Color(1f, 0.85f, 0f);
+    private static readonly Color BgColor         = Color.black;
 
     void Start()
     {
@@ -27,6 +23,10 @@ public class HudUI : MonoBehaviour
 
         if (playerLevel != null)
             playerLevel.OnLevelUp += OnLevelUp;
+
+        // enforce colors
+        if (expBarBg   != null) expBarBg.color   = BgColor;
+        if (expBarFill != null) expBarFill.color  = DefaultBarColor;
     }
 
     void OnDestroy()
@@ -38,52 +38,48 @@ public class HudUI : MonoBehaviour
     void OnLevelUp(int level)
     {
         isFlashing = true;
-        flashTimer = FlashDuration;
+    }
+
+    /// <summary>Called by LevelUpManager when the player closes the upgrade panel.</summary>
+    public void StopFlash()
+    {
+        isFlashing = false;
+        if (expBarFill != null) expBarFill.color = DefaultBarColor;
     }
 
     void Update()
     {
         if (playerLevel == null) return;
 
-        // Level text
+        // Level
         if (levelText != null)
-            levelText.text = $"Lv.{playerLevel.level}";
+            levelText.text = "Lv." + playerLevel.level;
 
-        // EXP bar fill
+        // EXP bar + label
+        float cur  = playerLevel.currentExp;
+        float next = playerLevel.expToNextLevel;
+        float pct  = next > 0f ? cur / next : 0f;
+
         if (expBarFill != null)
-        {
-            float pct = playerLevel.expToNextLevel > 0f
-                ? playerLevel.currentExp / playerLevel.expToNextLevel
-                : 0f;
             expBarFill.fillAmount = pct;
-        }
 
-        // Survival timer (use unscaled so it still ticks during level-up pause)
+        if (expLabel != null)
+            expLabel.text = Mathf.FloorToInt(cur) + " / " + Mathf.FloorToInt(next);
+
+        // Timer
         if (timerText != null)
-        {
-            float t = Time.realtimeSinceStartup; // raw uptime
-            // Use GameManager survival time if available
             timerText.text = FormatTime(GetSurvivalTime());
-        }
 
-        // RGB flash
-        if (isFlashing)
+        // RGB flash — continues until StopFlash() called
+        if (isFlashing && expBarFill != null)
         {
-            flashTimer -= Time.unscaledDeltaTime;
             float hue = Mathf.Repeat(Time.realtimeSinceStartup * 2f, 1f);
-            Color rgb = Color.HSVToRGB(hue, 1f, 1f);
-            if (expBarFill != null) expBarFill.color = rgb;
-            if (flashTimer <= 0f)
-            {
-                isFlashing = false;
-                if (expBarFill != null) expBarFill.color = DefaultBarColor;
-            }
+            expBarFill.color = Color.HSVToRGB(hue, 1f, 1f);
         }
     }
 
     float GetSurvivalTime()
     {
-        // Read the private survivalTime via GameManager public property
         if (gameManager != null) return gameManager.SurvivalTime;
         return Time.timeSinceLevelLoad;
     }
@@ -92,14 +88,15 @@ public class HudUI : MonoBehaviour
     {
         int m = Mathf.FloorToInt(t / 60f);
         int s = Mathf.FloorToInt(t % 60f);
-        return $"{m:00}:{s:00}";
+        return string.Format("{0:00}:{1:00}", m, s);
     }
 
-    public void Setup(Text level, Text timer, Image fill, Image bg)
+    public void Setup(Text level, Text timer, Image fill, Image bg, Text label)
     {
-        levelText = level;
-        timerText = timer;
+        levelText  = level;
+        timerText  = timer;
         expBarFill = fill;
-        expBarBg = bg;
+        expBarBg   = bg;
+        expLabel   = label;
     }
 }

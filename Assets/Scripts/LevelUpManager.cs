@@ -79,7 +79,7 @@ public class LevelUpManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    void ChooseUpgrade(int index)
+void ChooseUpgrade(int index)
     {
         if (index >= currentChoices.Length || currentChoices[index] == null) return;
 
@@ -87,6 +87,9 @@ public class LevelUpManager : MonoBehaviour
 
         levelUpPanel.SetActive(false);
         Time.timeScale = 1f;
+
+        HudUI hud = FindObjectOfType<HudUI>();
+        if (hud != null) hud.StopFlash();
     }
 
 void ApplyUpgrade(UpgradeData data)
