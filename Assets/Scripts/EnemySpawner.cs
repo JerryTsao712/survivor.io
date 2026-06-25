@@ -13,6 +13,7 @@ public class EnemySpawner : MonoBehaviour
     public int eliteBaseCount = 1;
 
     public float spawnRadius = 12f;
+    public int maxAliveEnemies = 800;
 
     private Transform player;
     private float redTimer;
@@ -25,8 +26,11 @@ public class EnemySpawner : MonoBehaviour
         greenTimer = eliteSpawnInterval;
     }
 
-    void Update()
+void Update()
     {
+        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= maxAliveEnemies)
+            return;
+
         Vector2 origin = player != null ? (Vector2)player.position : Vector2.zero;
 
         redTimer -= Time.deltaTime;
@@ -51,16 +55,15 @@ public class EnemySpawner : MonoBehaviour
 
 void SpawnAt(GameObject prefab, Vector2 origin)
     {
-        // spawn inside map boundary (radius 80), on a ring just outside player view
         float mapRadius = 80f;
         float angle = Random.Range(0f, Mathf.PI * 2f);
         Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 
-        // try to spawn at spawnRadius from player, but clamp inside map
         Vector2 pos = origin + dir * spawnRadius;
         if (pos.magnitude > mapRadius - 1f)
-            pos = dir * (mapRadius - 1f); // push to just inside border
+            pos = dir * (mapRadius - 1f);
 
         Instantiate(prefab, pos, Quaternion.identity);
+        EnemyCounter.RegisterSpawn();
     }
 }

@@ -38,4 +38,11 @@ public void Heal(float amount)
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
     }
 
+public void IncreaseMaxHealth(float amount)
+    {
+        maxHealth += amount;
+        currentHealth += amount;
+    }
+
+
 }

@@ -12,9 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fd4b63ba1512f6428a26cc0760ba136, type: 3}
   m_Name: Upgrade_MoveSpeed
   m_EditorClassIdentifier: 
-  upgradeName: "\U0001F4A8 +20% Move Speed"
-  description: 'Increase movement speed
-
-    by 20%'
+  upgradeName: "\U0001F4A8 Move Speed"
+  description: +2 Move Speed
   upgradeType: 2
-  value: 0.2
+  value: 2

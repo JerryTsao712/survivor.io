@@ -12,9 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fd4b63ba1512f6428a26cc0760ba136, type: 3}
   m_Name: Upgrade_AttackSpeed
   m_EditorClassIdentifier: 
-  upgradeName: "\u26A1 +10% Atk Speed"
-  description: 'Increase attack speed
-
-    by 10%'
+  upgradeName: "\u26A1 Attack Speed"
+  description: +2 Attacks per Second
   upgradeType: 1
-  value: 0.1
+  value: 2

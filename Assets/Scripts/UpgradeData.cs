@@ -9,12 +9,13 @@ public class UpgradeData : ScriptableObject
     public string upgradeName;
     [TextArea] public string description;
     public UpgradeType upgradeType;
-    public float value; // e.g. 0.1 = +10%
+    public float value; // flat amount added per pick
 }
 
 public enum UpgradeType
 {
-    AttackDamage,   // +10% attack damage
-    AttackSpeed,    // +10% attack speed
-    MoveSpeed       // +20% move speed
+    AttackDamage,
+    AttackSpeed,
+    MoveSpeed,
+    MaxHealth
 }

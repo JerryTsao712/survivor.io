@@ -2,22 +2,18 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Manages the Level Up panel.
-/// - Listens to PlayerLevel.OnLevelUp
-/// - Pauses the game and shows 3 random upgrade choices
-/// - Applies the chosen upgrade to PlayerController / AutoShooter / Bullet
-/// </summary>
 public class LevelUpManager : MonoBehaviour
 {
     [Header("UI References")]
     public GameObject levelUpPanel;
-    public Button[] optionButtons;   // 3 buttons
-    public Text[] optionTitles;      // title text per button
-    public Text[] optionDescs;       // description text per button
+    public Button[] optionButtons;
+    public Text[] optionTitles;
+    public Text[] optionDescs;
 
     [Header("All Available Upgrades")]
     public UpgradeData[] allUpgrades;
+
+    public bool IsPanelOpen => levelUpPanel != null && levelUpPanel.activeSelf;
 
     private PlayerLevel playerLevel;
     private PlayerController playerController;
@@ -38,10 +34,9 @@ public class LevelUpManager : MonoBehaviour
         if (levelUpPanel != null)
             levelUpPanel.SetActive(false);
 
-        // Wire up button callbacks
         for (int i = 0; i < optionButtons.Length; i++)
         {
-            int idx = i; // capture for lambda
+            int idx = i;
             optionButtons[i].onClick.AddListener(() => ChooseUpgrade(idx));
         }
     }
@@ -59,7 +54,6 @@ public class LevelUpManager : MonoBehaviour
 
     void ShowPanel()
     {
-        // Pick 3 unique random upgrades
         List<UpgradeData> pool = new List<UpgradeData>(allUpgrades);
         for (int i = 0; i < 3 && pool.Count > 0; i++)
         {
@@ -79,7 +73,7 @@ public class LevelUpManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-void ChooseUpgrade(int index)
+    void ChooseUpgrade(int index)
     {
         if (index >= currentChoices.Length || currentChoices[index] == null) return;
 
@@ -98,20 +92,29 @@ void ApplyUpgrade(UpgradeData data)
         {
             case UpgradeType.AttackDamage:
                 if (autoShooter != null)
-                    autoShooter.damage *= (1f + data.value);
+                    autoShooter.damage += data.value;
                 break;
 
             case UpgradeType.AttackSpeed:
                 if (autoShooter != null)
-                    autoShooter.fireInterval *= (1f - data.value);
+                {
+                    float currentAPS = autoShooter.fireInterval > 0f ? 1f / autoShooter.fireInterval : 0f;
+                    float newAPS = currentAPS + data.value;
+                    autoShooter.fireInterval = newAPS > 0f ? 1f / newAPS : autoShooter.fireInterval;
+                }
                 break;
 
             case UpgradeType.MoveSpeed:
                 if (playerController != null)
-                    playerController.moveSpeed *= (1f + data.value);
+                    playerController.moveSpeed += data.value;
+                break;
+
+            case UpgradeType.MaxHealth:
+                if (playerController != null)
+                    playerController.IncreaseMaxHealth(data.value);
                 break;
         }
 
-        Debug.Log($"[LevelUp] Applied: {data.upgradeName} | dmg={autoShooter?.damage:F1} interval={autoShooter?.fireInterval:F3} spd={playerController?.moveSpeed:F1}");
+        Debug.Log($"[LevelUp] Applied: {data.upgradeName} | dmg={autoShooter?.damage:F1} interval={autoShooter?.fireInterval:F3} spd={playerController?.moveSpeed:F1} maxHp={playerController?.maxHealth:F1}");
     }
 }

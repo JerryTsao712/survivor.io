@@ -9,11 +9,13 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject deathPanel;
     [SerializeField] private Text timeText;
     [SerializeField] private Text highScoreText;
+    [SerializeField] private Text restartHintText;
     [SerializeField] private Button restartButton;
 
     private float survivalTime;
     public float SurvivalTime => survivalTime;
     private bool isDead;
+    public bool IsDead => isDead;
 
     const string HighScoreKey = "HighScore";
 
@@ -30,6 +32,8 @@ public class GameManager : MonoBehaviour
             restartButton.onClick.RemoveAllListeners();
             restartButton.onClick.AddListener(Restart);
         }
+        if (restartHintText != null)
+            restartHintText.text = "Press R to restart";
         if (deathPanel != null)
             deathPanel.SetActive(false);
     }
@@ -58,13 +62,16 @@ public class GameManager : MonoBehaviour
             timeText.text = $"Survived: {FormatTime(survivalTime)}";
         if (highScoreText != null)
             highScoreText.text = $"Highest Score: {FormatTime(best)}";
+        if (restartHintText != null)
+            restartHintText.text = "Press R to restart";
         if (deathPanel != null)
             deathPanel.SetActive(true);
     }
 
-    public void Restart()
+public void Restart()
     {
         Time.timeScale = 1f;
+        EnemyCounter.Reset();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
@@ -75,12 +82,13 @@ public class GameManager : MonoBehaviour
         return $"{m:00}:{s:00}";
     }
 
-    public void Setup(GameObject panel, Text survived, Text highScore, Button restart)
+    public void Setup(GameObject panel, Text survived, Text highScore, Button restart, Text restartHint = null)
     {
         deathPanel = panel;
         timeText = survived;
         highScoreText = highScore;
         restartButton = restart;
+        restartHintText = restartHint;
         deathPanel.SetActive(false);
     }
 }

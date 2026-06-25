@@ -12,9 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fd4b63ba1512f6428a26cc0760ba136, type: 3}
   m_Name: Upgrade_AttackDamage
   m_EditorClassIdentifier: 
-  upgradeName: "\u2694 +10% Attack"
-  description: 'Increase bullet damage
-
-    by 10%'
+  upgradeName: "\u2694 Attack Damage"
+  description: +2 Damage per Hit
   upgradeType: 0
-  value: 0.1
+  value: 2
